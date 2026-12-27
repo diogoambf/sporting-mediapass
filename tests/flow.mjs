@@ -20,6 +20,7 @@ const go = (hash) => page.evaluate((h) => { location.hash = h; }, hash);
 await page.goto(page_);
 await page.evaluate(() => document.fonts.ready);
 await shot("home", true);
+await page.getByText("não é um site oficial do Sporting CP").waitFor();
 // Kick-off is shown in Lisbon time whatever the browser's timezone.
 await page.getByText("20:30").first().waitFor();
 assert.equal(await page.locator(".games").getByRole("link", { name: /^Pedir passe/ }).count(), 3);
@@ -106,6 +107,14 @@ await page.evaluate(() => {
 await page.reload();
 const [risky] = await Promise.all([page.waitForEvent("download"), btn("Exportar aprovados").click()]);
 assert.match(readFileSync(await risky.path(), "utf8"), /"'=1\+1"/);
+
+// On claude.ai files are saved through the host, and a refusal is shown.
+await page.evaluate(() => { window.claude = { use: async () => ({ save: async (f) => { window.saved = f.filename; } }) }; });
+await btn("Exportar aprovados").click();
+await page.waitForFunction(() => window.saved === "sporting-santa-clara-2027-01-02.csv");
+await page.evaluate(() => { window.claude = { use: async () => null }; });
+await btn("Exportar aprovados").click();
+await page.getByText("O ficheiro não foi guardado").waitFor();
 
 // Places can't drop below the approved number, and the deadline must come before kick-off.
 await go("#/staff/games");
