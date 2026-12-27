@@ -117,6 +117,25 @@ await btn("Retirar").click();
 await page.getByText("Nenhum pedido neste estado").waitFor();
 await staff.close();
 
+// A game handed to UEFA leaves the passes for that day, and a removed game leaves the day.
+await go("#/apply/d3");
+await btn("Enviar pedido").click();
+await go("#/staff/day/d3");
+await page.getByRole("button", { name: /Teresa Alvim/ }).click();
+await btn("Aprovar").click();
+const editDay = async (change) => {
+  await go("#/staff/days");
+  await page.getByRole("button", { name: /sábado, 16 jan/ }).click();
+  await change();
+  await btn("Guardar").click();
+  await page.locator(".panel").waitFor({ state: "detached" });
+};
+await editDay(() => page.getByLabel("Acreditação tratada por").nth(1).fill("UEFA"));
+await go("#/me");
+assert.deepEqual(await page.locator(".pass-games li").allTextContents(), ["17:00Hóquei em patins, Óquei de Barcelos"]);
+await editDay(() => btn("Remover jogo 2").click());
+assert.deepEqual((await stored()).days.find((x) => x.id === "d3").games.map((g) => g.sport), ["Hóquei em patins"]);
+
 // Bulk approval stops at the number of places.
 await go("#/staff/day/d2");
 await page.getByRole("button", { name: /Leonor Pimentão/ }).click();
