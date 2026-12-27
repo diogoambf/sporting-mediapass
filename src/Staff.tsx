@@ -1,5 +1,6 @@
 import { CalendarDays, Download, Inbox, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { saveFile } from "./download";
 import { L, dateTime, isoToLisbon, lisbonToIso, shortDate, time, weekday } from "./i18n";
 import { CATEGORIES, card, category, media, status } from "./labels";
 import { approve, askInfo, decline, gameState, hasNewerRequest, isLive, left, reopen, reset, saveGame, setNote, taken, useData } from "./store";
@@ -75,7 +76,7 @@ function Requests({ gameArg }: { gameArg?: string }) {
           <select aria-label={L("Jogo", "Game")} value={game.id} onChange={(e) => { location.hash = `#/staff/game/${e.target.value}`; }}>
             {games.map((g) => <option key={g.id} value={g.id}>Sporting – {g.opponent}, {shortDate(g.kickoff)}</option>)}
           </select>
-          <button className="btn small" disabled={!all.some((a) => a.status === "approved")} onClick={() => exportCsv(game, all)}><Download {...icon} />{L("Exportar aprovados", "Export approved")}</button>
+          <button className="btn small" disabled={!all.some((a) => a.status === "approved")} onClick={async () => setNotice((await exportCsv(game, all)) ? "" : L("O ficheiro não foi guardado", "The file was not saved"))}><Download {...icon} />{L("Exportar aprovados", "Export approved")}</button>
         </div>
         <p className="muted">{game.competition}, {weekday(game.kickoff)}, {game.timeTbc ? L("hora por definir", "time to be set") : time(game.kickoff)}. {L("Pedidos até", "Requests until")} {dateTime(game.deadline)}</p>
         <div className="areas" role="group" aria-label={L("Lugares por área", "Places by area")}>
@@ -187,10 +188,8 @@ function exportCsv(game: Game, all: Application[]) {
   const head = [L("Código", "Code"), L("Nome", "Name"), L("Órgão", "Outlet"), L("Área", "Area"), L("Conferência de imprensa", "Press conference"), L("Zona mista", "Mixed zone"), L("Matrícula", "Car"), "Email", L("Telemóvel", "Phone")];
   const yes = (b: boolean) => (b ? L("Sim", "Yes") : L("Não", "No"));
   const lines = all.filter((a) => a.status === "approved").map((a) => [a.passCode ?? "", a.name, a.outlet, category(a.category), yes(a.pressConference), yes(a.mixedZone), a.plate, a.email, a.phone]);
-  const url = URL.createObjectURL(new Blob(["\ufeff" + [head, ...lines].map((r) => r.map(cell).join(";")).join("\r\n")], { type: "text/csv" }));
-  const link = document.createElement("a");
-  link.href = url; link.download = `sporting-${game.opponent.toLowerCase().replace(/\s+/g, "-")}-${isoToLisbon(game.kickoff).date}.csv`; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const csv = "\ufeff" + [head, ...lines].map((r) => r.map(cell).join(";")).join("\r\n");
+  return saveFile(`sporting-${game.opponent.toLowerCase().replace(/\s+/g, "-")}-${isoToLisbon(game.kickoff).date}.csv`, new Blob([csv], { type: "text/csv" }));
 }
 
 function Games() {

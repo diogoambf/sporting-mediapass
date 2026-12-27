@@ -27,9 +27,6 @@ export function Public({ path, redraw }: { path: string[]; redraw: () => void })
         <a className="btn small ghost" href="#/staff">{L("Área do staff", "Staff area")}</a>
       </header>
       {game ? <Apply key={game.id} game={game} /> : page === "passes" ? <Passes /> : <Home />}
-      <footer className="foot">
-        <p>{L("Versão de demonstração. Os pedidos ficam só neste navegador e as pessoas são inventadas.", "Demo version. Requests stay in this browser only and the people are invented.")}</p>
-      </footer>
     </div>
   );
 }

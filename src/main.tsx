@@ -2,7 +2,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./styles.css";
 import { useEffect, useReducer, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { getLang, setLang } from "./i18n";
+import { L, getLang, setLang } from "./i18n";
 import { Public } from "./Public";
 import { Staff } from "./Staff";
 
@@ -17,6 +17,9 @@ function App() {
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
   }, []);
-  return path[0] === "staff" ? <Staff page={path[1] ?? ""} arg={path[2]} redraw={redraw} /> : <Public path={path} redraw={redraw} />;
+  return <>
+    <p className="demo-note"><strong>{L("Demonstração, não é um site oficial do Sporting CP.", "Demo, not an official Sporting CP site.")}</strong> {L("As pessoas são inventadas e nada sai deste navegador. Não escreva dados reais.", "The people are invented and nothing leaves this browser. Do not enter real details.")}</p>
+    {path[0] === "staff" ? <Staff page={path[1] ?? ""} arg={path[2]} redraw={redraw} /> : <Public path={path} redraw={redraw} />}
+  </>;
 }
 createRoot(document.getElementById("root")!).render(<App />);

@@ -25,6 +25,7 @@ export function Pass({ app, game }: { app: Holder; game: Game }) {
           <div><strong>{category(app.category)}</strong>{extras.map((e) => <span key={String(e)}>{e}</span>)}<span className="code">{app.passCode}</span></div>
           <Qr value={app.passCode ?? ""} />
         </div>
+        <p className="void">{L("Demonstração, não dá acesso ao estádio", "Demo, does not give access to the stadium")}</p>
       </div>
     </article>
   );
