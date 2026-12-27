@@ -1,7 +1,8 @@
 import qrcode from "qrcode-generator";
-import { L, shortDate, time, weekday } from "./i18n";
-import { category } from "./labels";
-import type { Application, Game } from "./types";
+import { L, noon, shortDate, weekday } from "./i18n";
+import { category, role } from "./labels";
+import type { Application, MatchDay } from "./types";
+import { Portrait } from "./ui";
 
 function Qr({ value }: { value: string }) {
   const q = qrcode(0, "M"); q.addData(value); q.make();
@@ -11,21 +12,21 @@ function Qr({ value }: { value: string }) {
   return <svg viewBox={`0 0 ${n} ${n}`} className="qr" shapeRendering="crispEdges" role="img" aria-label={L("Código QR do passe", "Pass QR code")}><path d={d} fill="currentColor" /></svg>;
 }
 
-type Holder = Pick<Application, "name" | "outlet" | "category" | "pressConference" | "mixedZone"> & { passCode?: string };
-export function Pass({ app, game }: { app: Holder; game: Game }) {
+type Holder = Pick<Application, "name" | "outlet" | "role" | "category" | "photo" | "pressConference" | "mixedZone"> & { passCode?: string };
+export function Pass({ app, day }: { app: Holder; day: MatchDay }) {
   const extras = [app.pressConference && L("Conferência de imprensa", "Press conference"), app.mixedZone && L("Zona mista", "Mixed zone")].filter(Boolean);
   return (
     <article className="pass" aria-label={L("Passe de imprensa", "Media pass")}>
       <div className="hoops"><span className="slot" /></div>
       <div className="pass-body">
-        <p className="pass-game">Sporting<br />{game.opponent}</p>
-        <p className="pass-when">{weekday(game.kickoff)}, {shortDate(game.kickoff)}{game.timeTbc ? "" : `, ${time(game.kickoff)}`}<br />{game.venue}</p>
-        <div className="pass-holder"><strong>{app.name}</strong><span>{app.outlet}</span></div>
+        <p className="pass-day">{shortDate(noon(day.date))}<small>{weekday(noon(day.date))}</small></p>
+        <ul className="pass-games">{day.games.filter((g) => !g.handledBy).map((g, i) => <li key={i}><span>{g.time || L("a definir", "to be set")}</span>{g.sport}, {g.opponent}</li>)}</ul>
+        <div className="pass-holder"><Portrait name={app.name} photo={app.photo} /><div><strong>{app.name}</strong><span>{app.outlet}</span><span>{role(app.role)}</span></div></div>
         <div className="pass-foot">
           <div><strong>{category(app.category)}</strong>{extras.map((e) => <span key={String(e)}>{e}</span>)}<span className="code">{app.passCode}</span></div>
-          <Qr value={app.passCode ?? ""} />
+          {app.passCode && <Qr value={app.passCode} />}
         </div>
-        <p className="void">{L("Demonstração, não dá acesso ao estádio", "Demo, does not give access to the stadium")}</p>
+        <p className="void">{L("Demonstração, não dá acesso aos recintos", "Demo, does not give access to the venues")}</p>
       </div>
     </article>
   );

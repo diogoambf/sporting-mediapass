@@ -25,6 +25,9 @@ export const time = (iso: string) => fmt(iso, { hour: "2-digit", minute: "2-digi
 export const shortDate = (iso: string) => `${day(iso)} ${month(iso)}`;
 export const dateTime = (iso: string) => `${shortDate(iso)}, ${time(iso)}`;
 
+/** A calendar date as an instant that falls on that date in Lisbon all year. */
+export const noon = (date: string) => `${date}T12:00:00Z`;
+
 /** Wall-clock date and time in Lisbon to ISO, whatever timezone the browser is in. */
 export function lisbonToIso(date: string, clock: string) {
   const guess = new Date(`${date}T${clock}:00Z`);

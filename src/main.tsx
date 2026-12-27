@@ -18,7 +18,7 @@ function App() {
     return () => removeEventListener("hashchange", go);
   }, []);
   return <>
-    <p className="demo-note"><strong>{L("Demonstração, não é um site oficial do Sporting CP.", "Demo, not an official Sporting CP site.")}</strong> {L("As pessoas são inventadas e nada sai deste navegador. Não escreva dados reais.", "The people are invented and nothing leaves this browser. Do not enter real details.")}</p>
+    <p className="demo-note"><strong>{L("Demonstração, não é um site oficial do Sporting CP.", "Demo, not an official Sporting CP site.")}</strong> {L("As pessoas e os jogos do pavilhão são exemplos e nada sai deste navegador. Não use dados reais.", "The people and pavilion games are examples and nothing leaves this browser. Do not use real details.")}</p>
     {path[0] === "staff" ? <Staff page={path[1] ?? ""} arg={path[2]} redraw={redraw} /> : <Public path={path} redraw={redraw} />}
   </>;
 }

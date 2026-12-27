@@ -14,7 +14,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
 a { color: inherit; }
 h1, h2, h3, strong, dt { font-weight: 500; }
-h1, h2, .fixture strong, .date strong, .pass-game { font-stretch: 82%; }
+h1, h2, .mine h3, .fixtures strong, .date strong, .pass-day { font-stretch: 82%; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .muted { color: var(--muted); }
 .hint { color: var(--muted); font-size: 14px; line-height: 20px; }
@@ -66,10 +66,12 @@ h1, h2, .fixture strong, .date strong, .pass-game { font-stretch: 82%; }
 .slot { position: absolute; top: 12px; left: 50%; width: 56px; height: 12px; margin-left: -28px; border-radius: 6px; background: var(--night); box-shadow: inset 0 2px 2px rgb(0 0 0 / .4); }
 .public:not(.at-home) .slot { background: var(--card); }
 .pass-body { padding: 20px 24px 24px; }
-.pass .pass-game { font-size: 32px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; color: inherit; }
-.pass .pass-when { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--second); }
-.pass-holder { margin: 20px 0; padding: 16px 0; border-block: 1px solid var(--line); }
-.pass-holder strong { display: block; font-size: 20px; line-height: 24px; overflow-wrap: anywhere; } .pass-holder span { color: var(--second); }
+.pass-day { display: flex; align-items: baseline; gap: 12px; font-size: 40px; line-height: 40px; font-weight: 600; letter-spacing: -.01em; }
+.pass-day small { font-size: 16px; font-weight: 400; letter-spacing: 0; font-stretch: 100%; color: var(--second); }
+.pass-games { margin-top: 12px; font-size: 14px; line-height: 20px; } .pass-games li { display: flex; gap: 12px; } .pass-games span { flex: 0 0 auto; min-width: 40px; color: var(--second); }
+.portrait { flex: none; width: 60px; height: 80px; border-radius: 8px; object-fit: cover; display: grid; place-items: center; background: var(--raised); color: var(--second); font-size: 20px; font-weight: 500; }
+.pass-holder { display: flex; align-items: center; gap: 16px; margin: 20px 0; padding: 16px 0; border-block: 1px solid var(--line); }
+.pass-holder div { min-width: 0; } .pass-holder strong { display: block; font-size: 18px; line-height: 24px; overflow-wrap: anywhere; } .pass-holder div span { display: block; font-size: 14px; line-height: 20px; color: var(--second); }
 .pass-foot { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 20px; }
 .pass-foot strong { display: block; font-size: 15px; } .pass-foot span { display: block; color: var(--second); }
 .pass-foot .code { margin-top: 8px; color: var(--text); letter-spacing: .02em; }
@@ -78,10 +80,10 @@ h1, h2, .fixture strong, .date strong, .pass-game { font-stretch: 82%; }
 
 .games, .rules { max-width: 1200px; margin: 0 auto; padding: 64px 32px 0; }
 .games h2, .rules h2 { font-size: 32px; line-height: 36px; margin-bottom: 24px; }
-.game { display: grid; grid-template-columns: 72px minmax(0, 1fr) 240px 128px; align-items: center; gap: 24px; min-height: 96px; border-top: 1px solid var(--line); }
+.game { display: grid; grid-template-columns: 96px minmax(0, 1fr) 216px 136px; align-items: start; gap: 24px; padding: 24px 0; border-top: 1px solid var(--line); }
 .game:last-child { border-bottom: 1px solid var(--line); }
 .date strong { display: block; font-size: 32px; line-height: 32px; } .date span { font-size: 14px; line-height: 20px; color: var(--muted); }
-.fixture strong { display: block; font-size: 24px; line-height: 28px; } .fixture span, .until { font-size: 14px; line-height: 20px; color: var(--second); }
+.fixtures { display: grid; gap: 12px; } .fixtures strong { display: block; font-size: 22px; line-height: 28px; } .until { padding-top: 4px; } .fixtures span, .until { font-size: 14px; line-height: 20px; color: var(--second); }
 .go { text-align: right; }
 .rules dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .rules dd { margin-top: 4px; color: var(--second); font-size: 15px; line-height: 22px; }
@@ -105,16 +107,33 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 .choice { display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 20px; color: var(--second); cursor: pointer; }
 .choice strong { display: block; font-size: 15px; line-height: 24px; color: var(--text); }
 .choice:has(:checked) { box-shadow: inset 0 0 0 2px var(--green); }
-.checks { display: grid; gap: 8px; margin-top: 20px; }
+.checks { display: grid; gap: 8px; }
 .check { display: flex; gap: 12px; font-size: 15px; cursor: pointer; }
 .narrow > form > .check { margin-top: 48px; } .narrow > form > .error { margin-top: 8px; }
 .send { margin-top: 24px; }
 
 .empty { margin-top: 24px; display: grid; gap: 20px; justify-items: start; color: var(--second); }
-.mine { margin-top: 32px; }
+.narrow.wide { max-width: 1064px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; padding: 0; margin-bottom: 40px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.steps li { padding-top: 12px; border-top: 4px solid rgb(20 28 23 / .12); } .steps .done { border-color: var(--green); color: var(--second); } .steps [aria-current] { color: var(--text); font-weight: 500; }
+.steps ~ .lead { margin: 0 0 4px; } .narrow h1:focus { outline: none; }
+.step { margin-top: 32px; } .step-actions { display: flex; align-items: center; gap: 12px; margin-top: 40px; font-size: 14px; color: var(--second); }
+.roles { grid-template-columns: repeat(2, 1fr); }
+.terms { padding-left: 24px; display: grid; gap: 12px; max-width: 64ch; margin-bottom: 16px; } .terms li::marker { color: var(--muted); }
+.accept { margin-top: 24px; }
+.credentials { display: grid; gap: 32px; align-content: start; } .credentials .row-actions { margin-top: 12px; }
+.upload { display: flex; gap: 20px; } .upload .portrait { width: 96px; height: 128px; font-size: 28px; }
+.file { position: absolute; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; } .btn:has(.file) { position: relative; cursor: pointer; } .btn:has(.file:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.filename { overflow-wrap: anywhere; }
+.with-pass { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; } .with-pass figure { margin: 0; } .with-pass .grid { grid-template-columns: minmax(0, 1fr); } figcaption { margin-top: 16px; }
+.leave { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); display: grid; gap: 12px; justify-items: start; }
+.me { display: flex; align-items: center; gap: 16px; margin-top: 24px; padding: 16px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); } .me > div { flex: 1; min-width: 0; } .me span:not(.portrait) { display: block; font-size: 14px; line-height: 20px; color: var(--second); } .me strong { overflow-wrap: anywhere; }
+.narrow > .fixtures { margin-top: 24px; } .narrow form > .me { margin-top: 32px; } .narrow form > .error { margin-top: 24px; }
+.mine-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 48px 0 16px; } .mine-top h2 { font-size: 28px; line-height: 36px; }
+.mine { margin-top: 16px; }
 .mine > li { padding: 32px 0; border-top: 1px solid var(--line); display: grid; gap: 24px; }
 .mine-head { display: flex; justify-content: space-between; align-items: start; gap: 24px; }
-.mine h2 { font-size: 24px; line-height: 28px; } .mine-head p { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--second); }
+.mine h3 { font-size: 24px; line-height: 28px; } .mine-head p { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--second); }
 .mine .status { white-space: nowrap; line-height: 28px; }
 .note { padding: 12px 16px; border-radius: 8px; background: var(--raised); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .messages { display: grid; gap: 12px; } .messages li { font-size: 15px; line-height: 22px; overflow-wrap: anywhere; } .messages span { display: block; font-size: 13px; line-height: 20px; color: var(--muted); }
@@ -144,7 +163,7 @@ aside nav a:hover { color: var(--text); } aside nav a[aria-current] { background
 .meter { height: 4px; border-radius: 2px; background: rgb(20 28 23 / .1); overflow: hidden; } .meter i { display: block; height: 100%; background: var(--green); transform-origin: 0 0; transition: transform .3s var(--ease); }
 .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.tabs button { height: 36px; padding: 0 12px; border-radius: 8px; color: var(--second); white-space: nowrap; } .tabs button span { margin-left: 8px; color: var(--muted); }
+.tabs button { font-size: 14px; line-height: 20px; height: 36px; padding: 0 12px; border-radius: 8px; color: var(--second); white-space: nowrap; } .tabs button span { margin-left: 8px; color: var(--muted); }
 .tabs button:hover { color: var(--text); } .tabs button[aria-pressed=true] { background: #e4e7e4; color: var(--text); font-weight: 500; } .tabs [aria-pressed=true] span { color: var(--second); font-weight: 400; }
 .search { position: relative; width: 224px; } .search svg { position: absolute; left: 10px; top: 9px; color: var(--muted); } .staff .search input { height: 36px; padding-left: 36px; }
 .bulk { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding-left: 12px; } .bulk .check { font-size: 14px; align-items: center; }
@@ -161,11 +180,11 @@ aside nav a:hover { color: var(--text); } aside nav a[aria-current] { background
 .with-panel .game-rows .r-area { display: none; } .with-panel .game-rows .r-when { display: block; } .with-panel .game-rows button { grid-template-columns: minmax(0, 1fr) 144px 152px; }
 .none { padding: 40px 0; text-align: center; color: var(--muted); }
 .panel { position: sticky; top: 0; height: 100vh; overflow: auto; padding: 24px 24px 0; background: var(--card); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
-.panel header { display: flex; justify-content: space-between; gap: 16px; } .panel h2 { font-size: 24px; line-height: 28px; overflow-wrap: anywhere; } .panel header p { color: var(--second); margin-top: 4px; }
+.panel header { display: flex; justify-content: space-between; gap: 16px; } .panel h2 { font-size: 24px; line-height: 28px; overflow-wrap: anywhere; } .panel header .grow { flex: 1; min-width: 0; } .panel header p { color: var(--second); margin-top: 4px; }
 .icon-btn { flex: none; width: 36px; height: 36px; margin: -4px -8px 0 0; display: grid; place-items: center; border-radius: 8px; color: var(--second); } .icon-btn:hover { background: var(--raised); }
 .facts div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); } .facts dt { font-weight: 400; color: var(--muted); } .facts dd { overflow-wrap: anywhere; }
 .history h3 { font-size: 14px; margin-bottom: 8px; } .history li { display: flex; justify-content: space-between; padding: 4px 0; }
-.panel form { display: grid; gap: 16px; } .panel input:not([type=checkbox]) { height: 40px; }
+.panel form { display: grid; gap: 16px; } .panel form > .btn { justify-self: start; } .game-block { display: grid; gap: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .game-block legend { float: left; margin: 0; font-size: 16px; } .game-block .link { justify-self: start; } .panel input:not([type=checkbox]) { height: 40px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; align-items: start; } .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
 .decide { position: sticky; bottom: 0; margin: auto -24px 0; padding: 16px 24px; background: var(--card); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; }
 .decide .btn { height: 40px; padding: 0 16px; font-size: 14px; } .decide form { width: 100%; grid-template-columns: auto auto 1fr; gap: 12px 8px; } .decide form .field { grid-column: 1 / -1; } .decide .error { width: 100%; }
@@ -191,11 +210,11 @@ aside nav a:hover { color: var(--text); } aside nav a[aria-current] { background
   .hang { justify-self: center; padding-top: 88px; margin-bottom: -150px; } .hang .strap { top: 24px; height: 48px; border-radius: 4px 4px 0 0; } .hang .clip { top: 68px; }
   .top { padding: 0 20px; } .top { gap: 20px; } .top nav { gap: 16px; }
   .games, .rules { padding: 48px 20px 0; } .narrow { padding: 24px 20px 0; }
-  .game { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 16px; padding: 20px 0; align-items: start; } .until, .go { grid-column: 2; text-align: left; } .go:not(:empty) { margin-top: 8px; } .go .btn { height: 44px; }
-  .rules dl, .grid, .choices { grid-template-columns: minmax(0, 1fr); } .rules dl { gap: 20px; } .narrow h1 { font-size: 36px; line-height: 40px; }
+  .game { grid-template-columns: 72px minmax(0, 1fr); gap: 4px 16px; padding: 20px 0; align-items: start; } .until, .go { grid-column: 2; text-align: left; } .go:not(:empty) { margin-top: 8px; } .go .btn { height: 44px; }
+  .rules dl, .grid, .choices, .with-pass { grid-template-columns: minmax(0, 1fr); } .rules dl { gap: 20px; } .narrow h1 { font-size: 36px; line-height: 40px; }
 }
 @media (max-width: 560px) {
   .top { height: auto; flex-wrap: wrap; padding: 16px 20px; gap: 12px; } .top nav { order: 3; width: 100%; gap: 20px; } .hero { padding-top: 104px; } .hero-text { padding-top: 32px; }
-  .mine-head { flex-direction: column; gap: 8px; }
+  .mine-head { flex-direction: column; gap: 8px; } .me { flex-wrap: wrap; } .steps { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
