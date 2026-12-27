@@ -61,6 +61,7 @@ await page.getByText(/^Aprovado, /).waitFor();
 await go("#/passes");
 await page.getByText(/^SCP-\w{6}$/).waitFor();
 await shot("pass", true);
+await page.locator(".pass").getByText("não dá acesso ao estádio").waitFor();
 await btn("Retirar pedido").click();
 await btn("Retirar").click();
 assert.equal(await page.locator(".pass").count(), 0);
