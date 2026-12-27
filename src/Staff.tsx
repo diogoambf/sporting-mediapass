@@ -2,10 +2,9 @@ import { CalendarDays, Download, Inbox, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { L, dateTime, isoToLisbon, lisbonToIso, shortDate, time, weekday } from "./i18n";
 import { CATEGORIES, card, category, media, status } from "./labels";
-import { Messages } from "./Public";
-import { approve, askInfo, decline, gameState, isLive, left, reopen, reset, saveGame, setNote, taken, useData } from "./store";
+import { approve, askInfo, decline, gameState, hasNewerRequest, isLive, left, reopen, reset, saveGame, setNote, taken, useData } from "./store";
 import type { Application, Category, Game, Status } from "./types";
-import { Brand, Field, LangSwitch, StatusText } from "./ui";
+import { Brand, Field, LangSwitch, Messages, StatusText } from "./ui";
 
 const icon = { size: 18, strokeWidth: 1.5, "aria-hidden": true } as const;
 const stateLabel = (g: Game) => ({
@@ -76,7 +75,7 @@ function Requests({ gameArg }: { gameArg?: string }) {
           <select aria-label={L("Jogo", "Game")} value={game.id} onChange={(e) => { location.hash = `#/staff/game/${e.target.value}`; }}>
             {games.map((g) => <option key={g.id} value={g.id}>Sporting – {g.opponent}, {shortDate(g.kickoff)}</option>)}
           </select>
-          <button className="btn small" disabled={!all.length} onClick={() => exportCsv(game, all)}><Download {...icon} />{L("Exportar aprovados", "Export approved")}</button>
+          <button className="btn small" disabled={!all.some((a) => a.status === "approved")} onClick={() => exportCsv(game, all)}><Download {...icon} />{L("Exportar aprovados", "Export approved")}</button>
         </div>
         <p className="muted">{game.competition}, {weekday(game.kickoff)}, {game.timeTbc ? L("hora por definir", "time to be set") : time(game.kickoff)}. {L("Pedidos até", "Requests until")} {dateTime(game.deadline)}</p>
         <div className="areas" role="group" aria-label={L("Lugares por área", "Places by area")}>
@@ -170,12 +169,13 @@ function Detail({ a, game, close }: { a: Application; game: Game; close: () => v
           <button className="btn" onClick={() => setMode("info")}>{L("Pedir informação", "Ask for info")}</button>
           <button className="btn" onClick={() => setMode("decline")}>{L("Recusar", "Decline")}</button>
         </>}
-        {mode && <form onSubmit={send}>
+        {deciding && mode && <form onSubmit={send}>
           <Field label={mode === "info" ? L("O que falta saber", "What you need to know") : L("Motivo da recusa", "Reason for declining")} hint={L("O jornalista vê este texto em Os meus pedidos", "The applicant sees this under My requests")}><textarea autoFocus rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} /></Field>
           <button className={`btn ${mode === "info" ? "green" : "danger"}`} disabled={!text.trim()}>{mode === "info" ? L("Enviar pergunta", "Send question") : L("Recusar pedido", "Decline request")}</button>
           <button type="button" className="btn" onClick={() => { setMode(""); setText(""); }}>{L("Cancelar", "Cancel")}</button>
         </form>}
-        {(a.status === "approved" || a.status === "declined") && <button className="btn" onClick={() => reopen(a.id)}>{a.status === "approved" ? L("Anular aprovação", "Undo approval") : L("Voltar a analisar", "Review again")}</button>}
+        {a.status === "declined" && hasNewerRequest(data, a) && <p className="hint">{L("Esta pessoa já fez um novo pedido para este jogo", "This person has already sent a new request for this game")}</p>}
+        {(a.status === "approved" || (a.status === "declined" && !hasNewerRequest(data, a))) && <button className="btn" onClick={() => reopen(a.id)}>{a.status === "approved" ? L("Anular aprovação", "Undo approval") : L("Voltar a analisar", "Review again")}</button>}
       </div>
     </section>
   );

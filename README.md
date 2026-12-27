@@ -9,7 +9,7 @@ Media accreditation for Sporting home games. Journalists request a pass for each
 ```
 npm install
 npm run dev     # local site
-npm test        # builds, then runs the whole flow in Chrome
+npm test        # builds, checks the request rules, then runs the whole flow in Chrome
 ```
 
 `npm run build` writes one self-contained file, `dist/index.html`, that opens without a server.

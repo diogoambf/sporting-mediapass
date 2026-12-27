@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "test": "npm run build && node tests/flow.mjs"
+    "test": "npm run build && node --test tests/store.test.mjs && node tests/flow.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

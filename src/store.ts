@@ -2,7 +2,7 @@
 // moving to a server means replacing load/save and the actions below.
 import { useSyncExternalStore } from "react";
 import { passCode, seed } from "./seed";
-import type { Application, Category, Data, Game, Profile } from "./types";
+import type { Application, Category, Data, Game, Profile, Status } from "./types";
 
 const KEY = "mediapass.v1";
 function load(): Data {
@@ -53,10 +53,15 @@ export function submit(gameId: string, d: Draft): "ok" | "duplicate" | "closed" 
     profile: { name, email, phone, outlet, mediaType, cardType, cardNumber } });
   return "ok";
 }
-export const withdraw = (appId: string) => patch(appId, () => ({ status: "withdrawn", passCode: undefined }));
+/** Changes a request only from the states the action makes sense in; otherwise whoever acted first wins. */
+const move = (appId: string, from: Status[], change: (a: Application) => Partial<Application>) =>
+  patch(appId, (a) => (from.includes(a.status) ? change(a) : {}));
+const UNDECIDED: Status[] = ["pending", "info"];
+
+export const withdraw = (appId: string) =>
+  move(appId, [...UNDECIDED, "approved"], () => ({ status: "withdrawn", passCode: undefined }));
 export const reply = (appId: string, text: string) =>
-  // Staff may have decided while the reply was being written; that decision stands.
-  patch(appId, (a) => (a.status !== "info" ? {} : { status: "pending", messages: [...a.messages, { from: "applicant", text, at: now() }] }));
+  move(appId, ["info"], (a) => ({ status: "pending", messages: [...a.messages, { from: "applicant", text, at: now() }] }));
 
 /** Approves in order until each area is full. Returns how many were approved. */
 export function approve(ids: string[]): number {
@@ -64,18 +69,24 @@ export function approve(ids: string[]): number {
   for (const appId of ids) {
     const a = data.applications.find((x) => x.id === appId);
     const g = a && data.games.find((x) => x.id === a.gameId);
-    if (!a || !g || (a.status !== "pending" && a.status !== "info") || left(data, g, a.category) <= 0) continue;
+    if (!a || !g || !UNDECIDED.includes(a.status) || left(data, g, a.category) <= 0) continue;
     patch(appId, () => ({ status: "approved", decidedAt: now(), passCode: passCode(), reason: undefined }));
     done++;
   }
   return done;
 }
 export const decline = (appId: string, reason: string) =>
-  patch(appId, () => ({ status: "declined", decidedAt: now(), reason, passCode: undefined }));
+  move(appId, UNDECIDED, () => ({ status: "declined", decidedAt: now(), reason }));
 export const askInfo = (appId: string, text: string) =>
-  patch(appId, (a) => ({ status: "info", messages: [...a.messages, { from: "staff", text, at: now() }] }));
-export const reopen = (appId: string) =>
-  patch(appId, () => ({ status: "pending", decidedAt: undefined, reason: undefined, passCode: undefined }));
+  move(appId, UNDECIDED, (a) => ({ status: "info", messages: [...a.messages, { from: "staff", text, at: now() }] }));
+/** The same person asked again for this game after a decline. */
+export const hasNewerRequest = (d: Data, a: Application) =>
+  d.applications.some((x) => x.id !== a.id && x.gameId === a.gameId && x.email === a.email && isLive(x));
+export function reopen(appId: string) {
+  const a = data.applications.find((x) => x.id === appId);
+  if (!a || hasNewerRequest(data, a)) return;
+  move(appId, ["approved", "declined"], () => ({ status: "pending", decidedAt: undefined, reason: undefined, passCode: undefined }));
+}
 export const setNote = (appId: string, staffNote: string) => patch(appId, () => ({ staffNote }));
 export function saveGame(g: Omit<Game, "id"> & { id?: string }) {
   const game = { ...g, id: g.id ?? id() };

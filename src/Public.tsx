@@ -5,7 +5,7 @@ import { CARDS, CATEGORIES, MEDIA, card, category, categoryHint, media, myStatus
 import { Pass } from "./Pass";
 import { gameState, isLive, reply, submit, useData, withdraw, type Draft } from "./store";
 import type { Application, CardType, Data, Game, MediaType } from "./types";
-import { Brand, Field, LangSwitch, StatusText } from "./ui";
+import { Brand, Field, LangSwitch, Messages, StatusText } from "./ui";
 
 const myApps = (d: Data) => d.applications.filter((a) => d.mine.includes(a.id));
 const when = (g: Game) => `${weekday(g.kickoff)}, ${shortDate(g.kickoff)}, ${g.timeTbc ? L("hora por definir", "time to be set") : time(g.kickoff)}`;
@@ -218,9 +218,4 @@ function Mine({ a, g }: { a: Application; g: Game }) {
       )}
     </li>
   );
-}
-export function Messages({ a, staffView }: { a: Application; staffView: boolean }) {
-  return <ul className="messages">{a.messages.map((m, i) => (
-    <li key={i}><span>{m.from === "staff" ? "Staff" : staffView ? a.name : L("Você", "You")}, {dateTime(m.at)}</span>{m.text}</li>
-  ))}</ul>;
 }

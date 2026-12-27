@@ -97,6 +97,28 @@ assert.match(dl.suggestedFilename(), /^sporting-santa-clara-2027-01-02\.csv$/);
 const csv = readFileSync(await dl.path(), "utf8");
 assert.match(csv, /"\+351 910 000 100"/, "phone numbers are exported as written");
 
+// Text that Excel would run as a formula is neutralised.
+await page.evaluate(() => {
+  const d = JSON.parse(localStorage["mediapass.v1"]);
+  d.applications[0].outlet = "=1+1";
+  localStorage["mediapass.v1"] = JSON.stringify(d);
+});
+await page.reload();
+const [risky] = await Promise.all([page.waitForEvent("download"), btn("Exportar aprovados").click()]);
+assert.match(readFileSync(await risky.path(), "utf8"), /"'=1\+1"/);
+
+// Places can't drop below the approved number, and the deadline must come before kick-off.
+await go("#/staff/games");
+await page.getByRole("button", { name: /Santa Clara/ }).click();
+await page.getByLabel("Tribuna de imprensa").fill("9");
+await btn("Guardar").click();
+await page.getByText("Tribuna de imprensa: já há 10 aprovados").waitFor();
+await page.getByLabel("Tribuna de imprensa").fill("10");
+await page.getByLabel("Pedidos até").fill("2027-01-03");
+await btn("Guardar").click();
+await page.getByText("O prazo tem de ser antes do jogo").waitFor();
+await btn("Fechar").click();
+
 // A game with active requests can't be handed to another body.
 await go("#/staff/games");
 await page.getByRole("button", { name: /Santa Clara/ }).click();

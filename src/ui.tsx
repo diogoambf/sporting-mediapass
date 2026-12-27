@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { L, getLang, setLang } from "./i18n";
-import type { Status } from "./types";
+import { L, dateTime, getLang, setLang } from "./i18n";
+import type { Application, Status } from "./types";
 
 export const Mark = () => (
   <svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect width="20" height="24" rx="4" fill="#fff" /><path d="M0 4a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v1H0zM0 10h20v5H0zM0 20h20a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z" fill="#00774d" /></svg>
@@ -21,4 +21,9 @@ export function Field({ label, error, hint, optional, children }: { label: strin
       {error ? <span className="error" role="alert">{error}</span> : hint && <span className="hint">{hint}</span>}
     </label>
   );
+}
+export function Messages({ a, staffView }: { a: Application; staffView: boolean }) {
+  return <ul className="messages">{a.messages.map((m, i) => (
+    <li key={i}><span>{m.from === "staff" ? "Staff" : staffView ? a.name : L("Você", "You")}, {dateTime(m.at)}</span>{m.text}</li>
+  ))}</ul>;
 }
