@@ -55,7 +55,8 @@ export function submit(gameId: string, d: Draft): "ok" | "duplicate" | "closed" 
 }
 export const withdraw = (appId: string) => patch(appId, () => ({ status: "withdrawn", passCode: undefined }));
 export const reply = (appId: string, text: string) =>
-  patch(appId, (a) => ({ status: "pending", messages: [...a.messages, { from: "applicant", text, at: now() }] }));
+  // Staff may have decided while the reply was being written; that decision stands.
+  patch(appId, (a) => (a.status !== "info" ? {} : { status: "pending", messages: [...a.messages, { from: "applicant", text, at: now() }] }));
 
 /** Approves in order until each area is full. Returns how many were approved. */
 export function approve(ids: string[]): number {

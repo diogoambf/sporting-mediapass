@@ -1,3 +1,4 @@
+import { isoToLisbon, lisbonToIso } from "./i18n";
 import type { Application, CardType, Category, Data, Game, MediaType, Status } from "./types";
 
 const cap = (press: number, photo: number, broadcast: number) => ({ press, photo, broadcast });
@@ -10,6 +11,19 @@ const games: Game[] = [
   { id: "g4", opponent: "Rio Ave", competition: "Liga Portugal", venue, kickoff: "2027-02-06T12:00:00Z", timeTbc: true, deadline: "2027-02-04T18:00:00Z", open: true, capacity: cap(40, 16, 12) },
   { id: "g5", opponent: "Famalicão", competition: "Liga Portugal", venue, kickoff: "2027-02-20T12:00:00Z", timeTbc: true, deadline: "2027-02-18T18:00:00Z", open: false, capacity: cap(40, 16, 12) },
 ];
+
+const WEEK = 7 * 864e5;
+/** Once no sample game takes requests any more, moves them all on by whole weeks so the demo never runs dry. */
+function currentGames(now: number): Game[] {
+  const deadlines = games.filter((g) => g.open).map((g) => new Date(g.deadline).getTime());
+  if (now < Math.max(...deadlines)) return games;
+  const shift = Math.ceil((now - Math.min(...deadlines)) / WEEK) * WEEK;
+  const move = (iso: string) => {
+    const { date, clock } = isoToLisbon(iso);
+    return lisbonToIso(new Date(new Date(`${date}T00:00:00Z`).getTime() + shift).toISOString().slice(0, 10), clock);
+  };
+  return games.map((g) => ({ ...g, kickoff: move(g.kickoff), deadline: move(g.deadline) }));
+}
 
 // Invented people and outlets.
 type Row = [string, string, MediaType, Category, CardType, Status, number, string?];
@@ -69,7 +83,7 @@ export function seed(): Data {
     };
   };
   return {
-    games,
+    games: currentGames(now),
     applications: [
       ...rows.map((r, i) => make(r, i, "g1", `a${i + 1}`, r[5], r[6])),
       ...early.map(([i, s], k) => make(rows[i], i, "g2", `b${k + 1}`, s, 20 - k * 3)),

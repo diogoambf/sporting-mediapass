@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { L, dateTime, isoToLisbon, lisbonToIso, shortDate, time, weekday } from "./i18n";
 import { CATEGORIES, card, category, media, status } from "./labels";
 import { Messages } from "./Public";
-import { approve, askInfo, decline, gameState, left, reopen, reset, saveGame, setNote, taken, useData } from "./store";
+import { approve, askInfo, decline, gameState, isLive, left, reopen, reset, saveGame, setNote, taken, useData } from "./store";
 import type { Application, Category, Game, Status } from "./types";
 import { Brand, Field, LangSwitch, StatusText } from "./ui";
 
@@ -16,7 +16,7 @@ const stateLabel = (g: Game) => ({
 export function Staff({ page, arg, redraw }: { page: string; arg?: string; redraw: () => void }) {
   const data = useData();
   const [asking, setAsking] = useState(false);
-  const waiting = data.applications.filter((a) => a.status === "pending" && data.games.some((g) => g.id === a.gameId && gameState(g) !== "past")).length;
+  const waiting = data.applications.filter((a) => a.status === "pending" && data.games.some((g) => g.id === a.gameId && !g.handledBy && gameState(g) !== "past")).length;
   const games = page === "games";
   return (
     <div className="staff">
@@ -182,8 +182,8 @@ function Detail({ a, game, close }: { a: Application; game: Game; close: () => v
 }
 
 function exportCsv(game: Game, all: Application[]) {
-  // A leading = + - @ would run as a formula when the file opens in Excel.
-  const cell = (s: string) => `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+  // A leading = + - @ would run as a formula when the file opens in Excel. Plain phone numbers are safe.
+  const cell = (s: string) => `"${(/^[=+\-@\t\r]/.test(s) && !/^\+[\d ]+$/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
   const head = [L("Código", "Code"), L("Nome", "Name"), L("Órgão", "Outlet"), L("Área", "Area"), L("Conferência de imprensa", "Press conference"), L("Zona mista", "Mixed zone"), L("Matrícula", "Car"), "Email", L("Telemóvel", "Phone")];
   const yes = (b: boolean) => (b ? L("Sim", "Yes") : L("Não", "No"));
   const lines = all.filter((a) => a.status === "approved").map((a) => [a.passCode ?? "", a.name, a.outlet, category(a.category), yes(a.pressConference), yes(a.mixedZone), a.plate, a.email, a.phone]);
@@ -236,6 +236,8 @@ function GameForm({ g, close }: { g: Game | null; close: () => void }) {
     const kickoff = lisbonToIso(f.date, f.clock || "12:00");
     const deadline = f.dDate && f.dClock ? lisbonToIso(f.dDate, f.dClock) : kickoff;
     if (!external && deadline >= kickoff) return setError(L("O prazo tem de ser antes do jogo", "The deadline must be before the game"));
+    if (g && external && !g.handledBy && data.applications.some((a) => a.gameId === g.id && isLive(a)))
+      return setError(L("Este jogo já tem pedidos ativos. Recuse-os antes de passar a acreditação para outra entidade", "This game already has active requests. Decline them before handing accreditation to someone else"));
     if (g) for (const c of CATEGORIES) if (f[c] < taken(data, g.id, c))
       return setError(`${category(c)}: ${L("já há", "there are already")} ${taken(data, g.id, c)} ${L("aprovados", "approved")}`);
     saveGame({ id: g?.id, opponent: f.opponent.trim(), competition: f.competition.trim(), venue: f.venue.trim(), kickoff, timeTbc: !f.clock, deadline, open: f.open,

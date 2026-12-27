@@ -1,6 +1,6 @@
 // Drives the built page through the whole loop: request, question, reply, approval, pass, withdrawal.
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const page_ = new URL("../dist/index.html", import.meta.url).href;
@@ -94,6 +94,35 @@ assert.equal(summer, "2027-07-06T18:00:00.000Z", "Lisbon summer time");
 const [dl] = await Promise.all([page.waitForEvent("download"), go("#/staff/game/g1").then(() => btn("Exportar aprovados").click())]);
 assert.match(dl.suggestedFilename(), /^sporting-santa-clara-2027-01-02\.csv$/);
 
+const csv = readFileSync(await dl.path(), "utf8");
+assert.match(csv, /"\+351 910 000 100"/, "phone numbers are exported as written");
+
+// A game with active requests can't be handed to another body.
+await go("#/staff/games");
+await page.getByRole("button", { name: /Santa Clara/ }).click();
+await page.getByLabel("Acreditação tratada por").fill("UEFA");
+await btn("Guardar").click();
+await page.getByText("Este jogo já tem pedidos ativos").waitFor();
+await btn("Fechar").click();
+
+// Staff approve while the applicant is still typing a reply: the approval stands.
+await go("#/apply/g4");
+await page.getByLabel(/Os dados estão certos/).check();
+await btn("Enviar pedido").click();
+const staffTab = await ctx.newPage();
+await staffTab.clock.setFixedTime(new Date("2026-12-28T10:00:00Z"));
+await staffTab.goto(page_ + "#/staff/game/g4");
+await staffTab.getByRole("button", { name: /Teresa Alvim/ }).click();
+await staffTab.getByRole("button", { name: "Pedir informação" }).click();
+await staffTab.getByLabel("O que falta saber").fill("Leva tripé?");
+await staffTab.getByRole("button", { name: "Enviar pergunta" }).click();
+await page.getByText("Leva tripé?").waitFor();
+await page.getByLabel("A sua resposta").fill("Sim");
+await staffTab.getByRole("button", { name: "Aprovar", exact: true }).click();
+await page.getByText(/^SCP-\w{6}$/).waitFor();
+assert.equal(await btn("Responder").count(), 0, "the reply form goes away once decided");
+await staffTab.close();
+
 await page.setViewportSize({ width: 390, height: 844 });
 for (const [n, h] of [["m-home", "#/"], ["m-apply", "#/apply/g4"], ["m-staff", "#/staff/game/g1"], ["m-games", "#/staff/games"]]) {
   await go(h); await page.waitForTimeout(50); await shot(n, true);
@@ -104,6 +133,14 @@ await go("#/");
 await btn("English").click();
 await page.getByRole("heading", { name: "Next home games" }).waitFor();
 await shot("home-en");
+
+// A first visit long after the sample fixtures still finds games to request.
+const later = await browser.newContext();
+const latePage = await later.newPage();
+await latePage.clock.setFixedTime(new Date("2027-09-15T10:00:00Z"));
+await latePage.goto(page_);
+assert.equal(await latePage.locator(".games").getByRole("link", { name: /^Pedir passe/ }).count(), 3);
+assert.equal(await latePage.getByText("Liga Portugal, sábado, 20:30").count(), 2, "same weekday and Lisbon time in summer");
 assert.deepEqual(problems, []);
 await browser.close();
 console.log("flow passed");
